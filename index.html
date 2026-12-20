@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clinic Timings | கிளினிக் நேரங்கள்</title>
+<meta name="claude:search" content="A mobile-friendly directory of six local clinics showing doctor timings, a live Open now or Closed badge, and a Google Maps link. Has an English and Tamil language switch. Sample data for a web developer task.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#12302a;--mute:#566b65;--line:#d5dfdb;--open:#17633f;--openbg:#d9f2e4;--closed:#9a2f24;--closedbg:#fbe0dc;--accent:#12302a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b18;--card:#16282469;--card:#162824;--ink:#e6f1ed;--mute:#9db3ac;--line:#2b423c;--open:#7ee0ab;--openbg:#16402b;--closed:#ff9d90;--closedbg:#4a1f1a;--accent:#e6f1ed}}
+:root[data-theme="dark"]{--bg:#0e1b18;--card:#162824;--ink:#e6f1ed;--mute:#9db3ac;--line:#2b423c;--open:#7ee0ab;--openbg:#16402b;--closed:#ff9d90;--closedbg:#4a1f1a;--accent:#e6f1ed}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Mukta Malar","Noto Sans Tamil","Latha",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font-size:1.25rem;font-weight:800;margin:0;line-height:1.2}
+.lang{display:flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;flex:none}
+.lang button{font:inherit;font-weight:600;min-height:44px;min-width:64px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 14px}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.intro{color:var(--mute);margin:4px 0 16px}
+.clock{font-weight:600;color:var(--ink)}
+.list{display:grid;gap:14px}
+.clinic{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:16px}
+.clinic.open{border-left-color:var(--open)}
+.clinic.closed{border-left-color:var(--closed)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h2{font-size:1.15rem;margin:0;line-height:1.3;font-weight:800}
+.badge{flex:none;font-weight:800;font-size:.9rem;padding:4px 12px;border-radius:999px}
+.open .badge{background:var(--openbg);color:var(--open)}
+.closed .badge{background:var(--closedbg);color:var(--closed)}
+.doc{margin:2px 0 0;color:var(--mute)}
+.today{margin:10px 0 0;font-weight:600}
+.addr{margin:2px 0 12px;color:var(--mute);font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.map{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td{padding:6px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+td:first-child{width:38%}
+tr.now td{font-weight:800}
+.note{margin:20px 0 8px;font-size:.85rem;color:var(--mute)}
+@media (min-width:640px){.list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="title"></h1>
+<div class="lang" role="group" aria-label="Language / மொழி">
+<button id="b-en" aria-pressed="true">English</button>
+<button id="b-ta" aria-pressed="false">தமிழ்</button>
+</div>
+</header>
+<main>
+<p class="intro"><span id="intro"></span> <span class="clock" id="clock"></span></p>
+<div class="list" id="list"></div>
+<p class="note" id="note"></p>
+</main>
+<script>
+var TZ = "Asia/Kolkata";
+var T = {
+  en:{title:"Clinic timings",intro:"Doctor hours for six clinics. Time now (IST):",open:"Open now",closed:"Closed",today:"Today",closedToday:"Closed today",week:"Full week",map:"Open in Google Maps",note:"Sample clinics and timings for demonstration. Always call ahead to confirm.",days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],doc:"Doctor"},
+  ta:{title:"கிளினிக் நேரங்கள்",intro:"ஆறு கிளினிக்குகளின் மருத்துவர் நேரங்கள். இப்போதைய நேரம் (IST):",open:"திறந்துள்ளது",closed:"மூடப்பட்டுள்ளது",today:"இன்று",closedToday:"இன்று விடுமுறை",week:"முழு வாரம்",map:"Google Maps-இல் திறக்க",note:"இவை மாதிரி கிளினிக்குகள் மற்றும் நேரங்கள். செல்லும் முன் தொலைபேசியில் உறுதிசெய்யவும்.",days:["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"],doc:"மருத்துவர்"}
+};
+var MS=[["09:00","13:00"],["17:00","20:30"]], DAY=[["09:30","14:00"]];
+function sched(wk,sat,sun){return [sun,wk,wk,wk,wk,wk,sat];}
+var CLINICS=[
+ {en:"Annai Family Clinic",ta:"அன்னை குடும்ப கிளினிக்",dren:"Dr. R. Meenakshi (General)",drta:"டாக்டர் ஆர். மீனாட்சி (பொது)",aen:"12 Gandhi Road, Tiruchirappalli",ata:"12 காந்தி சாலை, திருச்சிராப்பள்ளி",s:sched(MS,DAY,[])},
+ {en:"Sri Murugan Child Care",ta:"ஸ்ரீ முருகன் குழந்தைகள் நலம்",dren:"Dr. K. Senthil (Paediatrics)",drta:"டாக்டர் கே. செந்தில் (குழந்தை நலம்)",aen:"45 Bazaar Street, Madurai",ata:"45 பஜார் தெரு, மதுரை",s:sched([["10:00","14:00"],["16:30","20:00"]],[["10:00","13:00"]],[])},
+ {en:"Kaveri Dental Studio",ta:"காவேரி பல் மருத்துவமனை",dren:"Dr. S. Priya (Dentist)",drta:"டாக்டர் எஸ். பிரியா (பல் மருத்துவர்)",aen:"8 Temple Car Street, Thanjavur",ata:"8 கோயில் தேர் வீதி, தஞ்சாவூர்",s:sched([["09:00","13:30"],["15:00","19:00"]],[["09:00","13:30"]],[])},
+ {en:"Thendral Women's Health",ta:"தென்றல் மகளிர் நலம்",dren:"Dr. L. Anitha (Gynaecology)",drta:"டாக்டர் எல். அனிதா (மகளிர் மருத்துவம்)",aen:"27 Anna Nagar, Coimbatore",ata:"27 அண்ணா நகர், கோயம்புத்தூர்",s:sched([["08:30","12:30"],["17:00","21:00"]],[["08:30","12:30"]],[["09:00","11:00"]])},
+ {en:"Vel Eye Care Centre",ta:"வேல் கண் மருத்துவமனை",dren:"Dr. M. Arun Kumar (Eye)",drta:"டாக்டர் எம். அருண் குமார் (கண்)",aen:"3 Salai Street, Salem",ata:"3 சாலை தெரு, சேலம்",s:sched([["09:00","17:00"]],[["09:00","13:00"]],[])},
+ {en:"Pothigai Skin & Care",ta:"பொதிகை தோல் நலம்",dren:"Dr. V. Lakshmi (Dermatology)",drta:"டாக்டர் வி. லட்சுமி (தோல் மருத்துவம்)",aen:"19 Beach Road, Tirunelveli",ata:"19 கடற்கரை சாலை, திருநெல்வேலி",s:sched([["11:00","14:00"],["18:00","21:00"]],[["11:00","14:00"]],[])}
+];
+var lang="en";
+try{var sv=localStorage.getItem("lang");if(sv==="ta"||sv==="en")lang=sv;}catch(e){}
+
+function nowIST(){
+  var p=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  var o={};p.forEach(function(x){o[x.type]=x.value;});
+  var d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday);
+  return {day:d,min:parseInt(o.hour,10)*60+parseInt(o.minute,10),txt:o.hour+":"+o.minute};
+}
+function m(s){var a=s.split(":");return +a[0]*60+ +a[1];}
+function f(s){var h=+s.split(":")[0],mm=s.split(":")[1],ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+mm+" "+ap;}
+function fmt(blocks,t){return blocks.length?blocks.map(function(b){return f(b[0])+" – "+f(b[1]);}).join(", "):t.closedToday;}
+function isOpen(blocks,min){return blocks.some(function(b){return min>=m(b[0])&&min<m(b[1]);});}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+function render(){
+  var t=T[lang],n=nowIST();
+  document.documentElement.lang=lang;
+  document.title=t.title+" | "+T[lang==="en"?"ta":"en"].title;
+  document.getElementById("title").textContent=t.title;
+  document.getElementById("intro").textContent=t.intro;
+  document.getElementById("clock").textContent=f(n.txt);
+  document.getElementById("note").textContent=t.note;
+  document.getElementById("b-en").setAttribute("aria-pressed",lang==="en");
+  document.getElementById("b-ta").setAttribute("aria-pressed",lang==="ta");
+  document.getElementById("list").innerHTML=CLINICS.map(function(c){
+    var today=c.s[n.day],open=isOpen(today,n.min);
+    var name=c[lang],addr=c["a"+lang],dr=c["dr"+lang];
+    var q=encodeURIComponent(c.en+", "+c.aen);
+    var rows=c.s.map(function(b,i){return '<tr'+(i===n.day?' class="now"':'')+'><td>'+t.days[i]+'</td><td>'+esc(fmt(b,t))+'</td></tr>';}).join("");
+    return '<article class="clinic '+(open?'open':'closed')+'"><div class="top"><div><h2>'+esc(name)+'</h2><p class="doc">'+esc(dr)+'</p></div><span class="badge">'+(open?t.open:t.closed)+'</span></div>'
+    +'<p class="today">'+t.today+': '+esc(fmt(today,t))+'</p><p class="addr">'+esc(addr)+'</p>'
+    +'<div class="row"><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+q+'">'+t.map+'</a></div>'
+    +'<details><summary>'+t.week+'</summary><table>'+rows+'</table></details></article>';
+  }).join("");
+}
+function setLang(l){lang=l;try{localStorage.setItem("lang",l);}catch(e){}render();}
+document.getElementById("b-en").onclick=function(){setLang("en");};
+document.getElementById("b-ta").onclick=function(){setLang("ta");};
+var openState={};
+function tick(){
+  var ds=document.querySelectorAll("details");
+  ds.forEach(function(d,i){openState[i]=d.open;});
+  render();
+  document.querySelectorAll("details").forEach(function(d,i){d.open=!!openState[i];});
+}
+render();
+setInterval(tick,30000);
+</script>
+</body>
+</html>
